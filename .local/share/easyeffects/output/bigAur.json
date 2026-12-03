@@ -1,15 +1,15 @@
 {
     "output": {
         "bass_enhancer#0": {
-            "amount": 1.5,
+            "amount": 0.0,
             "blend": 0.0,
             "bypass": false,
-            "floor": 10.0,
+            "floor": 20.0,
             "floor-active": false,
-            "harmonics": 10.0,
-            "input-gain": -0.1,
-            "output-gain": -0.5,
-            "scope": 120.0
+            "harmonics": 8.5,
+            "input-gain": 0.0,
+            "output-gain": 0.0,
+            "scope": 100.0
         },
         "blocklist": [],
         "convolver#0": {
@@ -266,7 +266,7 @@
                 },
                 "band28": {
                     "frequency": 9449.956181100773,
-                    "gain": 1.0100000000000007,
+                    "gain": 1.3500000000000008,
                     "mode": "RLC (BT)",
                     "mute": false,
                     "q": 4.650449464127276,
@@ -277,7 +277,7 @@
                 },
                 "band29": {
                     "frequency": 11726.807462577064,
-                    "gain": 2.0900000000000007,
+                    "gain": 2.9300000000000006,
                     "mode": "RLC (BT)",
                     "mute": false,
                     "q": 4.650449464127276,
@@ -310,7 +310,7 @@
                 },
                 "band31": {
                     "frequency": 18058.421877614823,
-                    "gain": 3.460000000000001,
+                    "gain": 5.0600000000000005,
                     "mode": "RLC (BT)",
                     "mute": false,
                     "q": 4.650449464127276,
@@ -625,7 +625,7 @@
                 },
                 "band28": {
                     "frequency": 9449.956181100773,
-                    "gain": 1.0100000000000007,
+                    "gain": 1.3500000000000008,
                     "mode": "RLC (BT)",
                     "mute": false,
                     "q": 4.650449464127276,
@@ -636,7 +636,7 @@
                 },
                 "band29": {
                     "frequency": 11726.807462577064,
-                    "gain": 2.0900000000000007,
+                    "gain": 2.9300000000000006,
                     "mode": "RLC (BT)",
                     "mute": false,
                     "q": 4.650449464127276,
@@ -669,7 +669,7 @@
                 },
                 "band31": {
                     "frequency": 18058.421877614823,
-                    "gain": 3.460000000000001,
+                    "gain": 5.0600000000000005,
                     "mode": "RLC (BT)",
                     "mute": false,
                     "q": 4.650449464127276,
