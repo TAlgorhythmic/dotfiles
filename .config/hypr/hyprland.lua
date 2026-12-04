@@ -485,7 +485,6 @@ hl.window_rule({ match = { class = "^.*" .. calc .. ".*$" }, float = true, size 
 hl.window_rule({ match = { class = "Waydroid" }, float = true, center = true, })
 hl.window_rule({ match = { class = "CheatBreaker*" }, immediate = true, fullscreen = true })
 hl.window_rule({ match = { class = "^Minecraft.*$" }, immediate = true, fullscreen = true })
-hl.window_rule({ match = { class = "zen" }, fullscreen = true })
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
