@@ -47,8 +47,11 @@
 # # which is explained in the docs for that config option.
 # # Just for example:
 # resize-overlay-duration = 4s 200ms
+custom-shader = "~/.config/ghostty/cursor_glide.glsl"
+cursor-opacity = 0
+
 font-family = IosevkaTerm Nerd Font Extended
-font-size = 12
+font-size = 13
 window-padding-x = 0
 window-padding-y = 0
 window-padding-balance = true
