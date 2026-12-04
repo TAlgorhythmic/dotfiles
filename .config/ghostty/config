@@ -48,10 +48,11 @@
 # # Just for example:
 # resize-overlay-duration = 4s 200ms
 font-family = IosevkaTerm Nerd Font Extended
-font-size = 14
+font-size = 12
 window-padding-x = 0
 window-padding-y = 0
 window-padding-balance = true
+window-padding-color = extend
 background = "#000000"
 background-opacity = 0.67
 mouse-scroll-multiplier = 0.5
