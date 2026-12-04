@@ -28,7 +28,7 @@ hl.monitor({
 	output   = "",
 	mode     = "preferred",
 	position = "auto",
-	scale    = "auto",
+	scale    = "1.666667",
 })
 
 
@@ -59,7 +59,7 @@ hl.on("hyprland.start", function ()
 	-- ironbar taskbar (replaces the old eww bar; `eww open bar` no longer runs).
 	-- The eww daemon stays up purely for the SUPER+A mouse-accel picker.
 	-- hl.exec_cmd("hyprpanel")
-	hl.exec_cmd("ironbar")
+	-- hl.exec_cmd("ironbar")
 	-- Ghostty quick-terminal daemon (SUPER+Q, see the bind further down).
 	-- It MUST run inside a systemd *scope* named app-<app-id>-<tag>.scope:
 	-- xdg-desktop-portal derives the app id from the cgroup, and rejects the
@@ -68,10 +68,9 @@ hl.on("hyprland.start", function ()
 	-- unit is not recognised either -- both were tested, only the scope works.
 	-- The packaged app-com.mitchellh.ghostty.service is Type=dbus and fails
 	-- whenever another ghostty already owns the bus name, so it is not used.
-	hl.exec_cmd(os.getenv("HOME") .. "/bin/ghostty-quick-toggle --start-only")
 	hl.exec_cmd("easyeffects --gapplication-service")
-	hl.exec_cmd("ghostty --class=com.scratch.ghostty")
 	hl.exec_cmd("hypridle")
+	hl.exec_cmd("qs") -- quickshell: SUPER+L launcher overlay
 	hl.exec_cmd("hyprpaper")
 	-- Random wallpaper. `hyprctl hyprpaper preload` returns "invalid hyprpaper
 	-- request" on hyprpaper 0.8.4, so it's dropped: `wallpaper` loads the image
@@ -151,9 +150,14 @@ hl.config({
 -- hl.config({ opengl = { nvidia_anti_flicker = false } })   -- default true; costs frames on
 --                                                           -- low-end NVIDIA, but flickers
 -- hl.config({ render = { new_render_scheduling = true } })  -- claims better FPS when underpowered
--- hl.config({ misc  = { vrr = 3 } })                        -- 0 off | 1 on | 2 fullscreen | 3 fullscreen_game
+hl.config({ misc  = { vrr = 1 } })                           -- 0 off | 1 on | 2 fullscreen | 3 fullscreen_game
 -- hl.env("AQ_DRM_DEVICES", "/dev/dri/card1:/dev/dri/card0") -- pick/order GPUs on hybrid setups
 --
+
+local pictures_dir = os.getenv("HOME") .. "/Pictures"
+
+hl.env("XDG_PICTURES_DIR", pictures_dir)
+hl.env("HYPRSHOT_DIR", pictures_dir .. "/Screenshots")
 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
@@ -165,10 +169,6 @@ hl.env("QT_QPA_PLATFORM", "wayland")
 hl.env("QT_QPA_PLATFORMTHEME", "qt5ct:qt6ct")
 hl.env("GDK_BACKEND", "wayland")
 hl.env("GTK_IM_MODULE", "simple")
-
-local pictures_dir = os.getenv("HOME") .. "/Pictures"
-hl.env("XDG_PICTURES_DIR", pictures_dir)
-hl.env("HYPRSHOT_DIR", pictures_dir .. "/Screenshots")
 
 -----------------------
 ----- PERMISSIONS -----
@@ -196,15 +196,10 @@ hl.env("HYPRSHOT_DIR", pictures_dir .. "/Screenshots")
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
 	general = {
-		gaps_in  = 3,
-		gaps_out = 3,
+		gaps_in  = 0,
+		gaps_out = 0,
 
-		border_size = 1,
-
-		col = {
-			active_border   = { colors = {border_color}, angle = 45 },
-			inactive_border = "rgba(00000000)",
-		},
+		border_size = 0,
 
 		-- Set to true to enable resizing windows by clicking and dragging on borders and gaps
 		resize_on_border = false,
@@ -217,32 +212,28 @@ hl.config({
 	},
 
 	decoration = {
-		rounding       = 8,
-		rounding_power = 2,
+		rounding = 0,
+		rounding_power = 1,
+		border_part_of_window = false,
 
 		-- Change transparency of focused and unfocused windows
-		active_opacity   = 1.0,
-		inactive_opacity = 0.65,
+		active_opacity = 1.0,
+		inactive_opacity = 1.0,
 		dim_inactive = true,
-		dim_strength = 0.1,
-		dim_special = 0.4,
+		dim_strength = 0.4,
+		dim_special = 0.2,
 
-		shadow = {
-			enabled      = false,
-			range        = 4,
-			render_power = 3,
-			color        = "rgba(000000ee)",
-		},
+		shadow = { enabled = false },
 
 		blur = {
-			enabled   = true,
-			size      = 3,
-			passes    = 1,
-			vibrancy  = 0.1696,
-			xray  = true,
+			enabled = true,
+			size = 3,
+			passes = 2,
+			vibrancy  = 0.2,
+			new_optimizations = true,
 		},
 		glow = {
-			enabled = true,
+			enabled = false,
 			range = 3,
 			render_power = 2,
 			color = glow_color,
@@ -275,12 +266,12 @@ hl.curve("almostLinear", { type = "bezier", points = { {0.5, 0.5}, {0.75, 1} } }
 hl.curve("quick", { type = "bezier", points = { {0.15, 0}, {0.1, 1} } })
 
 -- Default springs
-hl.curve("easy", { type = "spring", mass = 1, stiffness = 71.2633, dampening = 15.8273644 })
+hl.curve("easy", { type = "spring", mass = 1, stiffness = 238.1191, damping = 24.21279333 })
 
 hl.animation({ leaf = "global", enabled = true,  speed = 10, bezier = "default" })
 hl.animation({ leaf = "border", enabled = true,  speed = 5.39, bezier = "easeOutQuint" })
-hl.animation({ leaf = "windows", enabled = true,  speed = 4.79, spring = "easy" })
-hl.animation({ leaf = "windowsIn", enabled = true,  speed = 4.1, spring = "easy", style = "popin 87%" })
+hl.animation({ leaf = "windows", enabled = true,  speed = 1.49, spring = "easy" })
+hl.animation({ leaf = "windowsIn", enabled = true,  speed = 1.49, spring = "easy", style = "popin 87%" })
 hl.animation({ leaf = "windowsOut", enabled = true,  speed = 1.49, bezier = "linear", style = "popin 87%" })
 hl.animation({ leaf = "fadeIn", enabled = true,  speed = 1.73, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeOut", enabled = true,  speed = 1.46, bezier = "almostLinear" })
@@ -396,6 +387,10 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("ghostty --class=com.scratch.ghostty"))
+hl.bind("SUPER + SHIFT + code:201", hl.dsp.exec_cmd("chromium --app=https://claude.ai"))
+hl.bind("SUPER + SHIFT + XF86Assistant", hl.dsp.exec_cmd("chromium --app=https://claude.ai"))
+hl.bind("CTRL + SUPER + SHIFT + code:201", hl.dsp.exec_cmd("ghostty --class=com.scratch.ghostty -e claude"))
+hl.bind("CTRL + SUPER + SHIFT + XF86Assistant", hl.dsp.exec_cmd("ghostty --class=com.scratch.ghostty -e claude"))
 -- Ghostty quick terminal. The id comes from `hyprctl globalshortcuts`; ghostty
 -- derives it from its own `keybind = global:super+q=...` trigger, so changing
 -- that line in ~/.config/ghostty/config changes the id here too.
@@ -405,6 +400,7 @@ hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/eww/scripts/tablet-menu.sh")) -- tablet audio controls
 hl.bind(mainMod .. " + K", hl.dsp.exec_cmd(kolor))
 hl.bind(mainMod .. " + masculine", hl.dsp.exec_cmd(calc))
+hl.bind("XF86Calculator", hl.dsp.exec_cmd(calc))
 hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(music))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(terminal .. " -e " .. fileManager))
@@ -412,6 +408,7 @@ hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(terminal .. " -e " .. vmManager))
 hl.bind(mainMod .. " + F", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/zellij-picker")) -- zellij session picker
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("qs ipc call launcher toggle")) -- quickshell dashboard overlay
 hl.bind("CTRL + Print", hl.dsp.exec_cmd("hyprshot -m region"))
 hl.bind("Print", hl.dsp.exec_cmd("hyprpicker -a"))
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
@@ -462,47 +459,33 @@ hl.bind("MOD5 + down", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%
 hl.bind("MOD5 + right", hl.dsp.exec_cmd("playerctl next"),     { locked = true })
 hl.bind("MOD5 + left",  hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
-hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("term"))
+hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("generic"))
 
-hl.window_rule({ match = { class = "^(com.scratch.ghostty)$" }, workspace = "special:term" })
-hl.window_rule({ match = { class = "^(com.scratch.ghostty)$" }, float = true })
-hl.window_rule({ match = { class = "^(com.scratch.ghostty)$" }, size = { "monitor_w*0.7", "monitor_h*0.6" } })
+hl.window_rule({
+	name = "floating-terminal",
+	match = { class = "^(com.scratch.ghostty)$" },
+	workspace = "special:generic",
+	float = true,
+	size = { "monitor_w*0.7", "monitor_h*0.6" },
+	center = true,
+})
+
+hl.window_rule({
+	name = "claude",
+	match = { class = "^(chrome-claude.+)$" },
+	workspace = "special:generic",
+	float = true,
+	center = true,
+	size = { "monitor_w*0.5", "monitor_h*0.9" }
+})
+
 hl.window_rule({ match = { class = "^.*" .. kolor .. ".*$" }, float = true })
 hl.window_rule({ match = { class = "^.*" .. calc .. ".*$" }, float = true, size = { "monitor_w*0.6", "monitor_h*0.7" } })
-hl.window_rule({ match = { class = "^(com.scratch.ghostty)$" }, center = true })
 
 hl.window_rule({ match = { class = "Waydroid" }, float = true, center = true, })
-hl.window_rule({ match = { class = "CheatBreaker 1.7.10" }, immediate = true, fullscreen = true })
-hl.window_rule({ match = { class = "CheatBreaker 1.8.9" }, immediate = true, fullscreen = true })
+hl.window_rule({ match = { class = "CheatBreaker*" }, immediate = true, fullscreen = true })
 hl.window_rule({ match = { class = "^Minecraft.*$" }, immediate = true, fullscreen = true })
 hl.window_rule({ match = { class = "zen" }, fullscreen = true })
-
-hl.bind(mainMod .. " + R", hl.dsp.submap("resize"))
-
-hl.define_submap("resize", function()
-	hl.bind("right", hl.dsp.window.resize({ x = "100", y = "0" }), { repeating = true })
-	hl.bind("left",  hl.dsp.window.resize({ x = "-100", y = "0" }), { repeating = true })
-	hl.bind("up",    hl.dsp.window.resize({ x = "0", y = "-100" }), { repeating = true })
-	hl.bind("down",  hl.dsp.window.resize({ x = "0", y = "100" }), { repeating = true })
-	hl.bind("escape", hl.dsp.submap("reset"))
-end)
-
--- Keyboard control for the eww mouse-accel picker (entered by launch.sh)
-hl.define_submap("accel", function()
-	local nav = os.getenv("HOME") .. "/.config/eww/scripts/nav.sh"
-	hl.bind("up",     hl.dsp.exec_cmd(nav .. " move up"))
-	hl.bind("k",      hl.dsp.exec_cmd(nav .. " move up"))
-	hl.bind("down",   hl.dsp.exec_cmd(nav .. " move down"))
-	hl.bind("j",      hl.dsp.exec_cmd(nav .. " move down"))
-	hl.bind("Return", hl.dsp.exec_cmd(nav .. " confirm"))
-	hl.bind("space",  hl.dsp.exec_cmd(nav .. " confirm"))
-	hl.bind("1",      hl.dsp.exec_cmd(nav .. " apply adaptive"))
-	hl.bind("a",      hl.dsp.exec_cmd(nav .. " apply adaptive"))
-	hl.bind("2",      hl.dsp.exec_cmd(nav .. " apply custom"))
-	hl.bind("c",      hl.dsp.exec_cmd(nav .. " apply custom"))
-	hl.bind("escape", hl.dsp.exec_cmd(nav .. " cancel"))
-	hl.bind("q",      hl.dsp.exec_cmd(nav .. " cancel"))
-end)
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
@@ -547,11 +530,11 @@ hl.window_rule({
 -- Blur + dim the desktop behind the rofi launcher so its translucent
 -- background picks up the same frosted look as the windows.
 hl.layer_rule({
-	name  = "rofi-blur",
+	name = "rofi-blur",
 	match = { namespace = "^rofi$" },
-	blur         = true,
-	ignore_alpha = 0.2,
-	dim_around   = true,
+	blur = true,
+	ignore_alpha = 0.4,
+	dim_around = true,
 })
 
 hl.layer_rule({
@@ -569,4 +552,13 @@ hl.window_rule({
 
 	move  = "20 monitor_h-120",
 	float = true,
+})
+
+hl.window_rule({
+	match = { float = true },
+	rounding = 15,
+	rounding_power = 5,
+	border_size = 1,
+	border_color = border_color,
+	no_glow = false,
 })

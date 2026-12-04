@@ -12,3 +12,6 @@ target/
 /android/
 /sforzando/
 /Orchis-theme/
+
+# quickshell runtime symlink (points into /run/user)
+.qmlls.ini

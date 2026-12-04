@@ -1,22 +1,20 @@
 /* ╔══════════════════════════════════════════════════════════════════╗
  * ║  colors.rasi — shared palette                                      ║
- * ║  Mirrors the Hyprland / hyprlock accent theme (#66BB6A accent).      ║
+ * ║  Mirrors the quickshell launcher (~/.config/quickshell/launcher/  ║
+ * ║  Theme.qml): calm dark glass, hairlines, one teal accent.         ║
  * ╚══════════════════════════════════════════════════════════════════╝ */
 
 * {
-    /* core palette */
-    accent:        #66BB6Aff;   /* primary accent (matches active border / clock) */
-    accent-dim:    #66BB6A22;   /* translucent accent for hover/selection fills   */
-    accent-soft:   #66BB6A55;   /* subtle accent (borders, separators)            */
+    accent:      #9FD0E0ff;   /* primary accent (launcher Theme.accent)          */
 
-    base:        #212121cc;   /* window bg — translucent so Hypr blur shows     */
-    base-solid:  #212121ff;
-    surface:     #2C2C2Cee;   /* raised elements (input box, etc.)              */
+    base:        #0A0F14cc;   /* window bg — translucent so Hypr blur shows      */
+    hover:       #ffffff0f;   /* selected row fill                               */
+    hairline:    #ffffff24;   /* 1px borders and separators                      */
 
-    fg:          #ffffffff;   /* primary text (matches hyprlock font_color)     */
-    fg-muted:    #ffffff80;   /* secondary / placeholder text                   */
+    fg:          #E6E4DFff;   /* primary text                                    */
+    fg-muted:    #A3A29Eff;   /* secondary / placeholder text                    */
 
-    red:         #F44336ff;   /* urgent / error (matches fail_color)            */
+    red:         #E8A6A0ff;   /* urgent / error                                  */
 
     transparent: #00000000;
 }

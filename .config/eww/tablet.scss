@@ -6,22 +6,23 @@
         font-size: 18px;
     }
 
+    // Thin 2px track like the launcher sliders.
     trough {
-        background-color: rgba(255, 255, 255, 0.1);
-        border-radius: 4px;
-        min-height: 6px;
+        background-color: $hairline;
+        border-radius: 1px;
+        min-height: 2px;
     }
 
     highlight {
-        background-color: $accent;
-        border-radius: 4px;
+        background-color: $fg;
+        border-radius: 1px;
     }
 
     slider {
         background-color: $fg;
-        border-radius: 8px;
+        border-radius: 7px;
         min-width: 14px;
         min-height: 14px;
-        margin: -4px 0;
+        margin: -6px 0;
     }
 }
