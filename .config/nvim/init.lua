@@ -78,6 +78,9 @@ vim.diagnostic.config({
 
 vim.cmd("colorscheme cyberdream")
 
+vim.api.nvim_set_hl(0, "Normal", { bg = "#080909" })
+vim.api.nvim_set_hl(0, "NormalNC", { bg = "#080909" })
+vim.api.nvim_set_hl(0, "NormalFloat", { bg = "#080909" })
 vim.api.nvim_set_hl(0, "Number", { fg = "#33CCFF", bold = true })
 vim.api.nvim_set_hl(0, "Constant", { fg = "#77A7FF" })
 vim.api.nvim_set_hl(0, "Keyword", { fg = "#D06FFF", bold = true })
