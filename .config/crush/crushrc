@@ -1,0 +1,17 @@
+provider add ovms \
+  --name ovms \
+  --type completions \
+  --base-url "http://localhost:8000/v1"
+
+model add ovms/gemma-4-26b \
+  --name "Gemma 4 26B (local)" \
+  --context-window 32768 \
+  --thinking toggleable
+
+model large ovms/gemma-4-26b
+model small ovms/gemma-4-26b
+
+mcp add tavily --type http \
+  --url "https://mcp.tavily.com/mcp/?tavilyApiKey=$TAVILY_API_KEY"
+
+permissions allow view ls grep

@@ -32,6 +32,8 @@ prepend_path() {
     esac
 }
 
+source "$HOME/.config/secrets.env"
+
 prepend_path "$HOME/bin"
 prepend_path "$HOME/.local/bin"
 prepend_path "$HOME/.android/bin"
