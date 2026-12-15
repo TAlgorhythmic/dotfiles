@@ -121,6 +121,7 @@ echo "done"
 # .profile
 echo "Setting up .profile..."
 
+cp AGENTS.md "$HOME"
 cp .profile "$HOME"
 ln -sf "$HOME/.profile" "$HOME/.zprofile"
 
