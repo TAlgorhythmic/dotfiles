@@ -57,7 +57,7 @@ window-padding-y = 0
 window-padding-balance = true
 window-padding-color = extend
 background = "#000000"
-background-opacity = 0.67
+background-opacity = 0.82
 mouse-scroll-multiplier = 0.5
 
 # Quick terminal
