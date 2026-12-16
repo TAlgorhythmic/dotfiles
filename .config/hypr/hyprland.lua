@@ -227,8 +227,8 @@ hl.config({
 
 		blur = {
 			enabled = true,
-			size = 3,
-			passes = 2,
+			size = 6,
+			passes = 3,
 			vibrancy  = 0.2,
 			new_optimizations = true,
 		},
@@ -239,10 +239,10 @@ hl.config({
 			color = glow_color,
 			color_inactive = "rgba(00000000)"
 		},
-		--		motion_blur = {
-		--			enabled = true,
-		--			samples = 8
-		--		},
+		motion_blur = {
+			enabled = false,
+			samples = 8
+		},
 	},
 
 	animations = {
@@ -387,8 +387,8 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("ghostty --class=com.scratch.ghostty"))
-hl.bind("SUPER + SHIFT + code:201", hl.dsp.exec_cmd("chromium --app=https://claude.ai"))
-hl.bind("SUPER + SHIFT + XF86Assistant", hl.dsp.exec_cmd("chromium --app=https://claude.ai"))
+hl.bind("SUPER + SHIFT + code:201", hl.dsp.exec_cmd("pake-claude --class=pake-claude"))
+hl.bind("SUPER + SHIFT + XF86Assistant", hl.dsp.exec_cmd("pake-claude --class=pake-claude"))
 hl.bind("CTRL + SUPER + SHIFT + code:201", hl.dsp.exec_cmd("ghostty --class=com.scratch.ghostty -e claude"))
 hl.bind("CTRL + SUPER + SHIFT + XF86Assistant", hl.dsp.exec_cmd("ghostty --class=com.scratch.ghostty -e claude"))
 -- Ghostty quick terminal. The id comes from `hyprctl globalshortcuts`; ghostty
@@ -472,7 +472,7 @@ hl.window_rule({
 
 hl.window_rule({
 	name = "claude",
-	match = { class = "^(chrome-claude.+)$" },
+	match = { class = "^(pake-claude)$" },
 	workspace = "special:generic",
 	float = true,
 	center = true,
@@ -482,7 +482,12 @@ hl.window_rule({
 hl.window_rule({ match = { class = "^.*" .. kolor .. ".*$" }, float = true })
 hl.window_rule({ match = { class = "^.*" .. calc .. ".*$" }, float = true, size = { "monitor_w*0.6", "monitor_h*0.7" } })
 
-hl.window_rule({ match = { class = "Waydroid" }, float = true, center = true, })
+hl.window_rule({
+	match = { class = "Waydroid" },
+	float = true,
+	center = true,
+	size = { "monitor_h*0.44955", "monitor_h*0.999" }
+})
 hl.window_rule({ match = { class = "CheatBreaker*" }, immediate = true, fullscreen = true })
 hl.window_rule({ match = { class = "^Minecraft.*$" }, immediate = true, fullscreen = true })
 

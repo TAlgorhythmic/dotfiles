@@ -5,7 +5,8 @@ provider add ovms \
 
 model add ovms/gemma-4-26b \
   --name "Gemma 4 26B (local)" \
-  --context-window 32768 \
+  --context-window 50000 \
+  --default-max-tokens 8192 \
   --thinking toggleable
 
 model large ovms/gemma-4-26b
@@ -13,5 +14,18 @@ model small ovms/gemma-4-26b
 
 mcp add tavily --type http \
   --url "https://mcp.tavily.com/mcp/?tavilyApiKey=$TAVILY_API_KEY"
+
+# Claude-only skills, useless in Crush
+option disable-skill artifact-emulator
+option disable-skill built-in-browser
+option disable-skill chrome-browser
+option disable-skill computer-use
+option disable-skill docs
+option disable-skill google-workspace
+option disable-skill import-memory
+option disable-skill morning
+option disable-skill deep-research
+option disable-skill skill-creator
+option disable-skill concise-simple
 
 permissions allow view ls grep

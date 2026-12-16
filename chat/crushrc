@@ -1,0 +1,26 @@
+permissions deny todos terminal sourcegraph recall question multiedit glob
+permissions deny read_mcp_resource list_mcp_resources
+permissions deny lsp_references lsp_symbols lsp_restart lsp_replace_symbol lsp_rename
+permissions deny lsp_definition lsp_call_hierarchy lsp_diagnostics
+permissions deny job_output job_list job_kill
+permissions deny agentic_fetch web_fetch web_search
+permissions deny crush_logs crush_info
+
+# Claude-only skills, useless in Crush
+option disable-skill artifact-emulator
+option disable-skill built-in-browser
+option disable-skill chrome-browser
+option disable-skill computer-use
+option disable-skill docs
+option disable-skill google-workspace
+option disable-skill import-memory
+option disable-skill morning
+option disable-skill deep-research
+option disable-skill skill-creator
+
+# Crush's own config helpers, not needed for chatting
+option disable-skill crush-config
+option disable-skill crush-hooks
+option disable-skill concise-simple
+
+option subagents false
