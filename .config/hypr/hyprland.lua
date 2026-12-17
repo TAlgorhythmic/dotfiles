@@ -41,7 +41,7 @@ local terminal		= "ghostty"
 local fileManager	= "yazi"
 local menu			= "rofi -show drun"
 local music			= "audacious"
-local browser		= "zen-browser"
+local browser		= "helium-browser"
 local kolor			= "eyedropper"
 local calc			= "qalculate-gtk"
 local vmManager		= "vm-curator"
@@ -387,8 +387,8 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("ghostty --class=com.scratch.ghostty"))
-hl.bind("SUPER + SHIFT + code:201", hl.dsp.exec_cmd("pake-claude --class=pake-claude"))
-hl.bind("SUPER + SHIFT + XF86Assistant", hl.dsp.exec_cmd("pake-claude --class=pake-claude"))
+hl.bind("SUPER + SHIFT + code:201", hl.dsp.exec_cmd("helium-browser --app=https://claude.ai"))
+hl.bind("SUPER + SHIFT + XF86Assistant", hl.dsp.exec_cmd("helium-browser --app=https://claude.ai"))
 hl.bind("CTRL + SUPER + SHIFT + code:201", hl.dsp.exec_cmd("ghostty --class=com.scratch.ghostty -e claude"))
 hl.bind("CTRL + SUPER + SHIFT + XF86Assistant", hl.dsp.exec_cmd("ghostty --class=com.scratch.ghostty -e claude"))
 -- Ghostty quick terminal. The id comes from `hyprctl globalshortcuts`; ghostty
@@ -472,7 +472,7 @@ hl.window_rule({
 
 hl.window_rule({
 	name = "claude",
-	match = { class = "^(pake-claude)$" },
+	match = { class = "^(chrome-claude.ai__-Default)$" },
 	workspace = "special:generic",
 	float = true,
 	center = true,
