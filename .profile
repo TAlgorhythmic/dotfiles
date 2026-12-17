@@ -45,8 +45,8 @@ prepend_path "$ANDROID_HOME/build-tools/36.0.0"
 
 export PATH
 
-export CHROME_EXECUTABLE=zen-browser
-export BROWSER=zen-browser
+export CHROME_EXECUTABLE=helium-browser
+export BROWSER=helium-browser
 
 unset -f prepend_path
 
