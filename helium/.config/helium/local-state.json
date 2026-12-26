@@ -1,0 +1,13 @@
+{
+  "helium": {
+    "browser": {
+      "ui_density": 1
+    },
+    "widevine_consent": true
+  },
+  "browser": {
+    "hovercard": {
+      "memory_usage_enabled": true
+    }
+  }
+}

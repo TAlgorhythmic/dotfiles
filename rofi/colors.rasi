@@ -1,0 +1,23 @@
+/* ╔══════════════════════════════════════════════════════════════════╗
+ * ║  colors.rasi — shared palette                                      ║
+ * ║  Mirrors the quickshell launcher (~/.config/quickshell/launcher/  ║
+ * ║  Theme.qml): calm dark glass, hairlines, one teal accent.         ║
+ * ╚══════════════════════════════════════════════════════════════════╝ */
+
+* {
+    accent:      #9FD0E0ff;   /* primary accent (launcher Theme.accent)          */
+
+    pink:        #E3B3C8ff;   /* icon disc, odd rows                             */
+    green:       #AFD8B9ff;   /* icon disc, even rows                            */
+
+    scrim:       #050A0F8c;   /* fullscreen bg — translucent so Hypr blur shows  */
+    selection:   #ffffff1f;   /* selected row fill                               */
+    hairline:    #ffffff24;   /* 1px borders and separators                      */
+
+    fg:          #E6E4DFff;   /* primary text                                    */
+    fg-muted:    #A3A29Eff;   /* secondary / placeholder text                    */
+
+    red:         #E8A6A0ff;   /* urgent / error                                  */
+
+    transparent: #00000000;
+}

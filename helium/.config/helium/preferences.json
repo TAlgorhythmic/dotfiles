@@ -1,0 +1,87 @@
+{
+  "helium": {
+    "browser": {
+      "centered_location_bar": true,
+      "layout": 2,
+      "minimal_location_bar": false,
+      "mru_tab_cycling": true,
+      "new_tab_next_to_active": true,
+      "persistent_pins": true,
+      "rounded_frame": false,
+      "show_avatar_button": false,
+      "show_back_button": false,
+      "show_dynamic_new_tab_button": true,
+      "show_extensions_button": true,
+      "show_media_button": true,
+      "show_menu_button": true,
+      "show_progress_bar": false,
+      "show_vertical_tabs_collapse_button": true,
+      "vertical_right_aligned": false,
+      "zen_mode": true,
+      "zen_mode_sidebar_pinned": false,
+      "zen_mode_top_chrome_pinned": false
+    },
+    "completed_onboarding": true,
+    "services": {
+      "browser_updates": false,
+      "disable_schema_alerts": false,
+      "schema_version": 3,
+      "user_consented": true
+    }
+  },
+  "browser": {
+    "custom_chrome_frame": false,
+    "pin_split_tab_button": true,
+    "show_forward_button": false,
+    "show_home_button": false
+  },
+  "bookmark_bar": {
+    "show_on_all_tabs": false,
+    "show_tab_groups": true,
+    "visibility_state": 2
+  },
+  "vertical_tabs": {
+    "collapsed_state": false,
+    "expand_on_hover": true,
+    "uncollapsed_width": 335
+  },
+  "toolbar": {
+    "pinned_actions": [
+      "kActionShowChromeLabs",
+      "kActionShowDownloads"
+    ]
+  },
+  "side_panel": {
+    "is_right_aligned": false
+  },
+  "spellcheck": {
+    "dictionaries": [
+      "ca"
+    ],
+    "dictionary": ""
+  },
+  "intl": {
+    "selected_languages": "ca-ES,ca"
+  },
+  "webkit": {
+    "webprefs": {
+      "default_fixed_font_size": 13,
+      "default_font_size": 16,
+      "fonts": {
+        "math": {
+          "Zyyy": "Adwaita Sans"
+        },
+        "standard": {
+          "Zyyy": "Adwaita Sans"
+        }
+      },
+      "minimum_font_size": 12
+    }
+  },
+  "session": {
+    "restore_on_startup": 1
+  },
+  "download": {
+    "prompt_for_download": true
+  }
+}

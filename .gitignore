@@ -15,3 +15,11 @@ target/
 
 # quickshell runtime symlink (points into /run/user)
 .qmlls.ini
+
+# Zen: only settings, never profile data (cookies, logins, history). Stow this
+# package with --no-folding, or Zen will write its whole profile in here.
+/zen/.config/zen/*
+!/zen/.config/zen/*.ini
+!/zen/.config/zen/*.Default (release)/
+/zen/.config/zen/*.Default (release)/*
+!/zen/.config/zen/*.Default (release)/user.js

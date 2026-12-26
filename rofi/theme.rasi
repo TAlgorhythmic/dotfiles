@@ -1,0 +1,96 @@
+/* ╔══════════════════════════════════════════════════════════════════╗
+ * ║  theme.rasi — main launcher look                                   ║
+ * ║  Fullscreen blurred scrim with a bare centered list, like the     ║
+ * ║  quickshell launcher.                                              ║
+ * ╚══════════════════════════════════════════════════════════════════╝ */
+
+@import "colors.rasi"
+
+* {
+    font: "Inter 14";
+
+    background-color: transparent;
+    text-color:       @fg;
+}
+
+window {
+    transparency:     "real";      /* needed for Hyprland blur underneath  */
+    fullscreen:       true;
+    background-color: @scrim;
+}
+
+mainbox {
+    padding:  20% calc( 50% - 330px ) 0px;   /* 660px centered column */
+    spacing:  24px;
+    children: [ inputbar, message, listview ];
+}
+
+/* ── Search ───────────────────────────────────────────────────────── */
+inputbar {
+    border:       0px 0px 1px 0px;
+    border-color: @hairline;
+    padding:      0px 18px 16px;
+    children:     [ entry ];
+}
+
+entry {
+    font:              "Inter Display Light 36";
+    placeholder:       "Search";
+    placeholder-color: @fg-muted;
+    cursor:            text;
+    cursor-color:      @accent;
+    cursor-width:      2px;
+}
+
+message {
+    padding: 0px 18px;
+}
+
+textbox {
+    text-color: @fg-muted;
+}
+
+/* ── Results ──────────────────────────────────────────────────────── */
+listview {
+    lines:     7;
+    expand:    false;              /* otherwise it fills the screen height */
+    scrollbar: false;
+    spacing:   6px;
+}
+
+element {
+    padding:       8px 24px 8px 8px;
+    spacing:       18px;
+    border-radius: 34px;
+}
+
+element selected {
+    background-color: @selection;
+}
+
+element-icon {
+    size:             28px;
+    padding:          12px;
+    border-radius:    26px;
+    background-color: @pink;
+}
+
+element-icon alternate {
+    background-color: @green;
+}
+
+element-icon selected {
+    background-color: @accent;
+}
+
+element-text {
+    vertical-align: 0.5;
+    tab-stops:      [ 330px ];           /* where the generic name starts */
+    highlight:      bold #9FD0E0ff;      /* literal: highlight rejects vars */
+}
+
+element-text normal.urgent,
+element-text selected.urgent,
+element-text alternate.urgent {
+    text-color: @red;
+}

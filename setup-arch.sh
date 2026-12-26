@@ -15,7 +15,7 @@ cd "$REPO_DIR"
 BUILD_DIR="$(mktemp -d)"
 trap 'rm -rf "$BUILD_DIR"' EXIT
 
-PACKAGES="rsync ark audacious easyeffects helium-browser-bin pavucontrol gimp yay tree fastfetch zip zig zellij xz xvidcore xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-hyprland x265 x264 wl-clipboard wireplumber wine-cachyos wev wavpack vulkan-tools virtiofsd virglrenderer vim valgrind unzip unrar twolame ttf-nerd-fonts-symbols ttf-nerd-fonts-symbols-mono tree-sitter-cli swtpm swaync svt-av1 strace spice-vdagent speex socat sfizz sassc rustup rofi ripgrep qt6-wayland qt6ct qt5-wayland qt5ct qemu-desktop python python-pip python-pipx postgresql playerctl pipewire pipewire-alsa pipewire-jack pipewire-pulse papirus-icon-theme opusfile opus openssh opencore-amr openal okular obs-studio obs-vkcapture nwg-look noto-fonts noto-fonts-extra noto-fonts-emoji noto-fonts-cjk nodejs npm ninja mpv neovim meson maven man-pages man-db lutris lua luarocks lsp-plugins llvm lldb lld libwebp libvpx virt-viewer passt qemu-system-arm libvorbis libtheora libreoffice-fresh libreoffice-fresh-ca libnotify libmpeg2 libmad libheif libdv libde265 libdca libavif less lame kvantum kvantum-qt5 kotlin jq jdk-openjdk jdk21-openjdk jasper iwd ironbar iptables hyprshutdown hyprshot hyprpolkitagent hyprpicker hyprpaper hyprlock hyprland hypridle hwinfo gtk4 gtk4-layer-shell gstreamer gst-plugins-ugly gst-plugins-good gst-plugins-bad gst-plugins-base gst-plugin-pipewire gst-libav gradle go gnome-keyring glu viu github-cli git ghostty gdb gcc gamemode flac filelight ffmpegthumbnailer ffmpeg fakeroot faad2 faac egl-wayland2 edk2-ovmf docker docker-compose docker-buildx dnsmasq dmidecode discord dav1d dart cmake clinfo claude-code clang chromium calf brightnessctl base-devel aom a52dec eyedropper qalculate-gtk curl wget adwaita-color-schemes adwaita-fonts adwaita-icon-theme zsh zsh-autocomplete zsh-autosuggestions xorg-xwayland opengl-man-pages openbsd-netcat glfw git-lfs elfutils alsa-plugins alsa-firmware yazi ffmpeg 7zip jq poppler fd ripgrep fzf zoxide resvg imagemagick tealdeer dust btop mold sccache pv quickshell cava inter-font bluez bluez-utils bun"
+PACKAGES="rsync ark audacious easyeffects helium-browser-bin pavucontrol gimp yay tree fastfetch zip zig zellij xz xvidcore xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-hyprland x265 x264 wl-clipboard wireplumber wine-cachyos wev wavpack vulkan-tools virtiofsd virglrenderer vim valgrind unzip unrar twolame ttf-nerd-fonts-symbols ttf-nerd-fonts-symbols-mono tree-sitter-cli swtpm swaync svt-av1 strace spice-vdagent speex socat sfizz sassc rustup rofi ripgrep qt6-wayland qt6ct qt5-wayland qt5ct qemu-desktop python python-pip python-pipx postgresql playerctl pipewire pipewire-alsa pipewire-jack pipewire-pulse papirus-icon-theme opusfile opus openssh opencore-amr openal okular obs-studio obs-vkcapture nwg-look noto-fonts noto-fonts-extra noto-fonts-emoji noto-fonts-cjk nodejs npm ninja mpv neovim meson maven man-pages man-db lutris lua luarocks lsp-plugins llvm lldb lld libwebp libvpx virt-viewer passt qemu-system-arm libvorbis libtheora libreoffice-fresh libreoffice-fresh-ca libnotify libmpeg2 libmad libheif libdv libde265 libdca libavif less lame kvantum kvantum-qt5 kotlin jq jdk-openjdk jdk21-openjdk jasper iwd ironbar iptables hyprshutdown hyprshot hyprpolkitagent hyprpicker hyprpaper hyprlock hyprland hypridle hwinfo gtk4 gtk4-layer-shell gstreamer gst-plugins-ugly gst-plugins-good gst-plugins-bad gst-plugins-base gst-plugin-pipewire gst-libav gradle go gnome-keyring glu viu github-cli git ghostty gdb gcc gamemode flac filelight ffmpegthumbnailer ffmpeg fakeroot faad2 faac egl-wayland2 edk2-ovmf docker docker-compose docker-buildx dnsmasq dmidecode discord dav1d dart cmake clinfo claude-code clang chromium calf brightnessctl base-devel aom a52dec eyedropper qalculate-gtk curl wget adwaita-color-schemes adwaita-fonts adwaita-icon-theme zsh zsh-autocomplete zsh-autosuggestions xorg-xwayland opengl-man-pages openbsd-netcat glfw git-lfs elfutils alsa-plugins alsa-firmware yazi ffmpeg 7zip jq poppler fd ripgrep fzf zoxide resvg imagemagick tealdeer dust btop mold sccache pv quickshell cava inter-font bluez bluez-utils bun stow"
 AUR_PACKAGES="virtio-win eww bitwig-studio-5 decent-sampler-bin bbe vm-curator crush-bin"
 
 # Hardware video acceleration: the VA-API/VDPAU frontends plus diagnostic tools
@@ -67,15 +67,21 @@ systemctl --user enable hyprpolkitagent
 
 echo "done"
 
+echo "Setting up .env..."
+
+ENV_FILE="$HOME/.env"
+
+if [ ! -f "$ENV_FILE" ] || ! grep -q '^export TAVILY_API_KEY="[^"]' "$ENV_FILE"; then
+	read -rsp "Paste here your tavily api key: " TAVILY_KEY
+	echo  # newline, since -s hides the Enter
+	echo "export TAVILY_API_KEY=\"$TAVILY_KEY\"" >> "$ENV_FILE"
+fi
+
+echo "done"
+
 # setup rustup
 echo "Setting up rust..."
 rustup default stable
-
-echo "Installing cargo config..."
-mkdir -p "$HOME/.cargo"
-cp ".cargo/config.toml" "$HOME/.cargo/config.toml"
-
-echo "done"
 
 # Android + flutter
 echo "Installing android sdk + flutter..."
@@ -108,37 +114,6 @@ set -o pipefail
 
 echo "done"
 
-# zshrc + oh-my-zsh
-echo "Installing zsh config..."
-
-rm -rf "$HOME/.oh-my-zsh"
-rm -f "$HOME/.zshrc"
-cp -r .oh-my-zsh "$HOME"
-cp .zshrc "$HOME"
-
-echo "done"
-
-# .profile
-echo "Setting up .profile..."
-
-cp -a chat/ "$HOME"
-cp .profile "$HOME"
-ln -sf "$HOME/.profile" "$HOME/.zprofile"
-
-echo "done"
-
-# home bin scripts and zellij-picker compile
-echo "Installing home stuff..."
-
-mkdir -p "$HOME/bin"
-cp -a bin/. "$HOME/bin/"
-cd zellij-picker || exit 1
-cargo build --release
-cp target/release/zellij-picker "$HOME/bin/"
-cd "$REPO_DIR" || exit 1
-
-echo "done"
-
 # Install orchis green theme
 echo "Installing themes and gtk theme (Orchis-Green-Dark)..."
 
@@ -155,23 +130,6 @@ git clone https://github.com/yeyushengfan258/Reversal-icon-theme "$BUILD_DIR/Ico
 cd "$BUILD_DIR/Icons" || exit 1
 ./install.sh -t green
 cd "$REPO_DIR" || exit 1
-
-echo "done"
-
-# apply .local and .config
-echo "Installing dotfiles..."
-mkdir -p "$HOME/.config" "$HOME/.local" "$HOME/.claude"
-cp -a .config/. "$HOME/.config/"
-cp -a .local/.  "$HOME/.local/"
-cp -a .claude/. "$HOME/.claude/"
-
-echo "done"
-
-# Wallpapers — hyprland.lua picks a random one from here at startup.
-echo "Installing wallpapers..."
-
-mkdir -p "$HOME/Pictures/wallpapers" "$HOME/Pictures/Screenshots"
-cp -a wallpapers/. "$HOME/Pictures/wallpapers/"
 
 echo "done"
 
