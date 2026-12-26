@@ -71,11 +71,14 @@ echo "Setting up .env..."
 
 ENV_FILE="$HOME/.env"
 
-if [ ! -f "$ENV_FILE" ] || ! grep -q '^export TAVILY_API_KEY="[^"]' "$ENV_FILE"; then
-	read -rsp "Paste here your tavily api key: " TAVILY_KEY
-	echo  # newline, since -s hides the Enter
-	echo "export TAVILY_API_KEY=\"$TAVILY_KEY\"" >> "$ENV_FILE"
-fi
+for ENV_VAR in TAVILY_API_KEY LOCAL_DPI_SCALING; do
+	grep -qs "^export $ENV_VAR=\"[^\"]" "$ENV_FILE" && continue
+	HIDE_INPUT=""
+	[[ "$ENV_VAR" == *_KEY ]] && HIDE_INPUT="-s"
+	read -r $HIDE_INPUT -p "Value for $ENV_VAR: " ENV_VALUE
+	[ -z "$HIDE_INPUT" ] || echo  # newline, since -s hides the Enter
+	echo "export $ENV_VAR=\"$ENV_VALUE\"" >> "$ENV_FILE"
+done
 
 echo "done"
 
