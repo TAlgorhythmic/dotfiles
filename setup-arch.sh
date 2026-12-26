@@ -83,6 +83,9 @@ echo "done"
 echo "Setting up rust..."
 rustup default stable
 
+echo "Installing oh-my-zsh..."
+[ -d "$HOME/.oh-my-zsh" ] || git clone --depth 1 https://github.com/ohmyzsh/ohmyzsh "$HOME/.oh-my-zsh"
+
 # Android + flutter
 echo "Installing android sdk + flutter..."
 
