@@ -4,7 +4,7 @@
 # see /usr/share/doc/bash/examples/startup-files for examples.
 # the files are located in the bash-doc package.
 #
-# setup-arch.sh symlinks this to ~/.zprofile as well, so it has to stay
+# .zprofile is a symlink to this file, so zsh reads it too. It has to stay
 # POSIX sh: no [[ ]], no arrays. Anything zsh-specific belongs in ~/.zshrc.
 
 # the default umask is set in /etc/profile; for setting the umask
