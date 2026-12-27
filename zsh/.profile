@@ -56,13 +56,3 @@ unset -f prepend_path
 
 export EDITOR=nvim
 export VISUAL=nvim
-
-# Start the compositor on the first VT, replacing this shell. Guarded on the
-# binary existing: a failed `exec` takes the login shell down with it, which
-# on tty1 means no way back in.
-if [ -z "$DISPLAY" ] && [ -z "$WAYLAND_DISPLAY" ] && [ "$(tty)" = /dev/tty1 ]; then
-    if command -v start-hyprland >/dev/null 2>&1; then
-        exec start-hyprland
-    fi
-fi
-

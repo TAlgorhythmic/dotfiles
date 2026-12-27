@@ -9,6 +9,8 @@ Singleton {
 	readonly property color textDim: "#A3A29E"
 	readonly property color hairline: Qt.rgba(1, 1, 1, 0.14)
 	readonly property color hover: Qt.rgba(1, 1, 1, 0.06)
+	readonly property color selection: Qt.rgba(1, 1, 1, 0.14)
+	readonly property list<color> pastels: [accent, "#E3B0CB", "#A9D8B8", "#E8D5A0"]
 	readonly property color danger: "#E8A6A0"
 	readonly property color scrim: Qt.rgba(0.02, 0.04, 0.06, 0.55)
 

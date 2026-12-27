@@ -81,7 +81,7 @@ hl.on("hyprland.start", function ()
 	-- Random wallpaper. `hyprctl hyprpaper preload` returns "invalid hyprpaper
 	-- request" on hyprpaper 0.8.4, so it's dropped: `wallpaper` loads the image
 	-- itself. The retry loop covers the daemon not being up yet after 1s.
-	hl.exec_cmd("bash -c 'WP=$(find ~/Pictures/wallpapers -type f | shuf -n1); for i in 1 2 3 4 5; do sleep 1; hyprctl hyprpaper wallpaper \",$WP\" && break; done'")
+	hl.exec_cmd("bash -c 'WP=$(find ~/Pictures/wallpapers -type f,l | shuf -n1); for i in 1 2 3 4 5; do sleep 1; hyprctl hyprpaper wallpaper \",$WP\" && break; done'")
 end)
 
 
@@ -413,7 +413,7 @@ hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(terminal .. " -e " .. fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(terminal .. " -e " .. vmManager))
 hl.bind(mainMod .. " + F", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(menu))
-hl.bind(mainMod .. " + P", hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/zellij-picker")) -- zellij session picker
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("qs ipc call sessions toggle")) -- quickshell zellij session picker
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("qs ipc call launcher toggle")) -- quickshell dashboard overlay
 hl.bind("CTRL + Print", hl.dsp.exec_cmd("hyprshot -m region"))
 hl.bind("Print", hl.dsp.exec_cmd("hyprpicker -a"))
@@ -543,14 +543,6 @@ hl.layer_rule({
 	match = { namespace = "^rofi$" },
 	blur = true,
 	ignore_alpha = 0.4,
-})
-
-hl.layer_rule({
-	name  = "zellij-picker-blur",
-	match = { namespace = "^zellij-picker$" },
-	blur         = true,
-	ignore_alpha = 0.2,
-	dim_around   = true,
 })
 
 -- Hyprland-run windowrule
