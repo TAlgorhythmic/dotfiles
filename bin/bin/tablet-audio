@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Streams PC audio into the tablet's Android mixer over adb, so its Dirac tuning still applies.
-# Usage: tablet-audio <toggle|status|get-volume|set-volume N|run|teardown>
+# Streams PC audio into the tablet's Android mixer over adb, so its Dirac tuning still applies,
+# and exposes the tablet's microphone as a PC input device.
+# Usage: tablet-audio <toggle|status|get-volume|set-volume N|run|teardown|mic-toggle|mic-run|mic-teardown>
 set -euo pipefail
 
 config_dir="$HOME/.config/tablet-audio"
@@ -8,9 +9,10 @@ cache_dir="$HOME/.cache/tablet-audio"
 stats_file="$cache_dir/stats"
 previous_sink_file="$cache_dir/previous-sink"
 previous_bypass_file="$cache_dir/previous-easyeffects-bypass"
-remote_jar=/data/local/tmp/tablet-audio.jar
-local_jar="$cache_dir/tablet-audio.jar"
+remote_dir=/data/local/tmp
 sink=tablet_audio
+mic_source=tablet_mic
+mic_pipe="${XDG_RUNTIME_DIR:-/run/user/$UID}/tablet-mic"
 # The tablet's mixer and HAL run at 44.1 kHz/16-bit, so matching them skips its resampler.
 rate=44100
 # Over 75-90 s soaks, 50 ms underruns repeatedly (worse with EasyEffects in the path) and 100 ms does not.
@@ -19,15 +21,32 @@ music_stream=3
 
 mkdir -p "$cache_dir"
 
-build_player() {
-    [[ "$local_jar" -nt "$config_dir/TabletAudio.java" ]] && return
+build_jar() {
+    local class="$1" jar="$cache_dir/$1.jar"
+    [[ "$jar" -nt "$config_dir/$class.java" ]] && return
     local sdk="${ANDROID_HOME:-$HOME/Android/Sdk}" android_jar classes
     android_jar="$(ls -d "$sdk"/platforms/android-*/android.jar | sort -V | head -1)"
     classes="$(mktemp -d)"
-    javac --release 8 -nowarn -cp "$android_jar" -d "$classes" "$config_dir/TabletAudio.java"
+    javac --release 8 -nowarn -cp "$android_jar" -d "$classes" "$config_dir/$class.java"
     "$(ls -d "$sdk"/build-tools/*/d8 | sort -V | tail -1)" --min-api 25 --lib "$android_jar" \
-        --output "$local_jar" "$classes"/*.class
+        --output "$jar" "$classes"/*.class
     rm -rf "$classes"
+}
+
+push_jar() {
+    adb wait-for-usb-device
+    adb push -q "$cache_dir/$1.jar" "$remote_dir/$1.jar" >/dev/null || true
+}
+
+run_on_tablet() {
+    local class="$1"
+    shift
+    adb shell -T "CLASSPATH=$remote_dir/$class.jar exec app_process / $class $*"
+}
+
+unload_modules() {
+    pactl list short modules | awk -v argument="$1" 'index($0, argument) { print $1 }' |
+        xargs -r -n1 pactl unload-module
 }
 
 setup_pc_audio() {
@@ -51,8 +70,7 @@ setup_pc_audio() {
 teardown() {
     rm -f "$stats_file"
     [[ -f "$previous_sink_file" ]] && pactl set-default-sink "$(cat "$previous_sink_file")"
-    pactl list short modules | awk -v sink="sink_name=$sink" '$0 ~ sink { print $1 }' |
-        xargs -r -n1 pactl unload-module
+    unload_modules "sink_name=$sink"
     pw-metadata -n settings 0 clock.force-rate 0 >/dev/null
     if [[ -f "$previous_bypass_file" ]]; then
         [[ "$(cat "$previous_bypass_file")" == 1 ]] || easyeffects -b 2
@@ -64,24 +82,45 @@ stream_once() {
     # stdbuf: pw-record's stdio buffering would otherwise add about 23 ms.
     stdbuf -o0 pw-record --target "$sink" -P stream.capture.sink=true --rate "$rate" --format s16 \
         --channels 2 --latency 256 --raw - |
-        adb shell -T "CLASSPATH=$remote_jar exec app_process / TabletAudio $buffer_ms" |
+        run_on_tablet TabletAudio "$buffer_ms" |
         while read -r stats; do echo "$stats" > "$stats_file"; done
 }
 
 run() {
-    build_player
+    build_jar TabletAudio
     setup_pc_audio
     while true; do
-        adb wait-for-usb-device
-        adb push -q "$local_jar" "$remote_jar" >/dev/null || true
+        push_jar TabletAudio
         stream_once || true
         rm -f "$stats_file"
         sleep 1
     done
 }
 
+mic_teardown() { unload_modules "source_name=$mic_source"; }
+
+mic_run() {
+    build_jar TabletMic
+    mic_teardown
+    pactl load-module module-pipe-source source_name="$mic_source" file="$mic_pipe" rate="$rate" \
+        format=s16le channels=1 channel_map=mono source_properties=device.description=Tablet-Microphone >/dev/null
+    while true; do
+        push_jar TabletMic
+        run_on_tablet TabletMic > "$mic_pipe" || true
+        sleep 1
+    done
+}
+
+toggle_service() {
+    if systemctl --user -q is-active "$1"; then
+        systemctl --user stop "$1"
+    else
+        systemctl --user start "$1"
+    fi
+}
+
 status() {
-    local state=off delay_ms=0 underruns=0 corrections=0
+    local mic=false state=off delay_ms=0 underruns=0 corrections=0
     if systemctl --user -q is-active tablet-audio; then
         state=waiting
         if [[ -n "$(find "$stats_file" -newermt '-3 seconds' 2>/dev/null)" ]]; then
@@ -89,8 +128,9 @@ status() {
             read -r delay_ms underruns corrections < "$stats_file"
         fi
     fi
-    printf '{"state":"%s","delay_ms":%s,"underruns":%s,"corrections":%s}\n' \
-        "$state" "$delay_ms" "$underruns" "$corrections"
+    systemctl --user -q is-active tablet-mic && mic=true
+    printf '{"state":"%s","mic":%s,"delay_ms":%s,"underruns":%s,"corrections":%s}\n' \
+        "$state" "$mic" "$delay_ms" "$underruns" "$corrections"
 }
 
 # Android 7 has no `media volume`; 3 is IAudioService.setStreamVolume.
@@ -110,17 +150,14 @@ get_volume() {
 }
 
 case "${1:-}" in
-    toggle)
-        if systemctl --user -q is-active tablet-audio; then
-            systemctl --user stop tablet-audio
-        else
-            systemctl --user start tablet-audio
-        fi
-        ;;
+    toggle) toggle_service tablet-audio ;;
+    mic-toggle) toggle_service tablet-mic ;;
+    mic-run) mic_run ;;
+    mic-teardown) mic_teardown ;;
     status) status ;;
     get-volume) get_volume ;;
     set-volume) set_volume "${2:?missing volume}" ;;
     run) run ;;
     teardown) teardown ;;
-    *) echo "usage: tablet-audio <toggle|status|get-volume|set-volume N|run|teardown>" >&2; exit 1 ;;
+    *) echo "usage: tablet-audio <toggle|status|get-volume|set-volume N|run|teardown|mic-toggle|mic-run|mic-teardown>" >&2; exit 1 ;;
 esac

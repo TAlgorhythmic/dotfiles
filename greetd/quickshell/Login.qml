@@ -11,17 +11,48 @@ Item {
 	readonly property string user: passwd.text().split("\n").map(line => line.split(":")).find(fields => fields[2] === "1000")[0]
 	readonly property bool busy: Greetd.state !== GreetdState.Inactive
 
-	readonly property var sessions: [
-		{ name: "Hyprland", command: ["start-hyprland"], type: "wayland" },
-		{ name: "Hyprland (uwsm)", command: ["uwsm", "start", "-e", "-D", "Hyprland", "hyprland.desktop"], type: "wayland" },
-		{ name: "Terminal shell", command: ["sh", "-c", "exec \"$SHELL\" -l"], type: "tty" }
-	]
+	property var sessions: []
 
 	function fail(reason) {
 		password = ""
 		field.clear()
 		message = reason
 		failed = true
+	}
+
+	Process {
+		id: fetchSessions
+		running: true
+		command: ["bash", "-c", "for i in `find /usr/share/wayland-sessions/ -name \"*.desktop\"`; do echo \"$(cat $i)\"; done"]
+		stdout: StdioCollector {
+			onStreamFinished: {
+				const data = this.text;
+				const result = [];
+				for (const entry of data.trim().split("[Desktop Entry]")) {
+					if (!entry || entry.length == 0) continue;
+
+					let name = undefined;
+					let command = undefined;
+					for (const line of entry.trim().split("\n")) {
+						if (!line || line.length == 0 || line.includes("uwsm")) continue;
+
+						if (line.startsWith("Name=")) { name = line.slice(5); }
+						else if (line.startsWith("Exec=")) { command = line.slice(5); }
+					}
+
+					if (name && command) {
+						result.push({
+							name: name,
+							command: command,
+							type: "wayland",
+						});
+					}
+				}
+
+				root.sessions = result;
+				fetchSessions.running = false;
+			}
+		}
 	}
 
 	FileView { id: passwd; path: "/etc/passwd"; blockLoading: true }

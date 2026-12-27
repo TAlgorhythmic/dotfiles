@@ -1,0 +1,8 @@
+[Unit]
+Description=Expose the tablet microphone as a PC input over adb
+After=pipewire-pulse.service
+
+[Service]
+Environment=PATH=%h/Android/Sdk/platform-tools:%h/bin:/usr/local/bin:/usr/bin
+ExecStart=%h/bin/tablet-audio mic-run
+ExecStopPost=%h/bin/tablet-audio mic-teardown

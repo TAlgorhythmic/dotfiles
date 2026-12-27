@@ -4,7 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import "../launcher"
 
-// Controls for streaming PC audio to the tablet, backed by ~/bin/tablet-audio.
+// Controls for streaming PC audio to the tablet and using its microphone, backed by ~/bin/tablet-audio.
 PanelWindow {
 	id: root
 	property bool shown: false
@@ -44,7 +44,6 @@ PanelWindow {
 
 	Process {
 		id: toggler
-		command: [root.script, "toggle"]
 		onExited: statusReader.running = true
 	}
 
@@ -66,6 +65,52 @@ PanelWindow {
 		}
 
 		onExited: if (sent !== root.volume) send()
+	}
+
+	component SwitchRow: Rectangle {
+		id: row
+		property string icon
+		property string title
+		property string detail
+		property bool active
+		signal clicked()
+
+		width: parent.width
+		height: 59
+		radius: 10
+		color: rowArea.containsMouse ? Theme.hover : "transparent"
+
+		Text {
+			id: rowIcon
+			anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
+			text: row.icon
+			color: row.active ? Theme.accent : Theme.textDim
+			font { family: root.iconFont; pixelSize: 22 }
+		}
+
+		Column {
+			anchors { left: rowIcon.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
+			spacing: 2
+
+			Text {
+				text: row.title
+				color: row.active ? Theme.accent : Theme.text
+				font { family: Theme.font; pixelSize: 14 }
+			}
+
+			Text {
+				text: row.detail
+				color: Theme.textDim
+				font { family: Theme.font; pixelSize: 11 }
+			}
+		}
+
+		MouseArea {
+			id: rowArea
+			anchors.fill: parent
+			hoverEnabled: true
+			onClicked: row.clicked()
+		}
 	}
 
 	screen: Quickshell.screens[0]
@@ -138,44 +183,21 @@ PanelWindow {
 			}
 		}
 
-		Rectangle {
-			width: parent.width
-			height: 59
-			radius: 10
-			color: toggleArea.containsMouse ? Theme.hover : "transparent"
+		SwitchRow {
+			icon: "\u{F0425}"
+			active: !root.off
+			title: root.off ? "Off" : root.streaming ? "Streaming" : "Waiting for tablet"
+			detail: root.streaming ? `${root.status.delay_ms} ms tablet delay · ${root.status.underruns} underruns · 44.1 kHz`
+				: `Click to ${root.off ? "start" : "stop"}`
+			onClicked: toggler.exec([root.script, "toggle"])
+		}
 
-			Text {
-				id: powerIcon
-				anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
-				text: "\u{F0425}"
-				color: root.off ? Theme.textDim : Theme.accent
-				font { family: root.iconFont; pixelSize: 22 }
-			}
-
-			Column {
-				anchors { left: powerIcon.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
-				spacing: 2
-
-				Text {
-					text: root.off ? "Off" : root.streaming ? "Streaming" : "Waiting for tablet"
-					color: root.off ? Theme.text : Theme.accent
-					font { family: Theme.font; pixelSize: 14 }
-				}
-
-				Text {
-					text: root.streaming ? `${root.status.delay_ms} ms tablet delay · ${root.status.underruns} underruns · 44.1 kHz`
-						: `Click to ${root.off ? "start" : "stop"}`
-					color: Theme.textDim
-					font { family: Theme.font; pixelSize: 11 }
-				}
-			}
-
-			MouseArea {
-				id: toggleArea
-				anchors.fill: parent
-				hoverEnabled: true
-				onClicked: toggler.running = true
-			}
+		SwitchRow {
+			icon: active ? "\u{F036C}" : "\u{F036D}"
+			active: root.status.mic ?? false
+			title: active ? "Microphone on" : "Microphone off"
+			detail: `Click to ${active ? "stop" : "start"}`
+			onClicked: toggler.exec([root.script, "mic-toggle"])
 		}
 
 		Item {
