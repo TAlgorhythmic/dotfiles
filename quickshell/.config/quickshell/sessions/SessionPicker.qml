@@ -26,9 +26,6 @@ PanelWindow {
 	readonly property string targetFolder: selected?.folder ?? expand(typed)
 	readonly property string targetName: targetFolder.split("/").filter(Boolean).pop() ?? ""
 
-	property real progress: shown ? 1 : 0
-	Behavior on progress { NumberAnimation { duration: Theme.revealMs; easing.type: Easing.OutCubic } }
-
 	function expand(path: string): string {
 		const home = Quickshell.env("HOME")
 		if (path.startsWith("/")) return path
@@ -135,7 +132,7 @@ PanelWindow {
 		}
 	}
 
-	visible: shown || progress > 0
+	visible: shown
 	color: "transparent"
 	exclusionMode: ExclusionMode.Ignore
 	anchors { left: true; right: true; top: true; bottom: true }
@@ -148,14 +145,12 @@ PanelWindow {
 	Rectangle {
 		anchors.fill: parent
 		color: Theme.scrim
-		opacity: root.progress
 	}
 
 	Column {
 		anchors.horizontalCenter: parent.horizontalCenter
-		y: parent.height * 0.15 + (1 - root.progress) * Theme.px(12)
+		y: parent.height * 0.15
 		width: Theme.px(580)
-		opacity: root.progress
 
 		Item {
 			width: parent.width
