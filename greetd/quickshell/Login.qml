@@ -43,7 +43,7 @@ Item {
 					if (name && command) {
 						result.push({
 							name: name,
-							command: command,
+							command: command.split(/\s+/),
 							type: "wayland",
 						});
 					}
