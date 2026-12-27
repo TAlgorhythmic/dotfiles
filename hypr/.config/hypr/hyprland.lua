@@ -23,12 +23,18 @@ local glow_color    = "rgba(66BB6A22)"   -- barely-there halo around the focused
 ---- MONITORS ----
 ------------------
 
+local scaling = os.getenv("LOCAL_DPI_SCALING")
+
+if not scaling then
+	scaling = "auto"
+end
+
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
 hl.monitor({
 	output   = "",
 	mode     = "preferred",
 	position = "auto",
-	scale    = "auto",
+	scale    = scaling,
 })
 
 
