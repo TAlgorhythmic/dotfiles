@@ -2,7 +2,9 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import "launcher"
+import "search"
 import "sessions"
+import "tablet"
 
 ShellRoot {
 	id: root
@@ -26,6 +28,32 @@ ShellRoot {
 
 	SessionPicker {
 		id: picker
+		onCloseRequested: shown = false
+	}
+
+	// qs ipc call tablet toggle|open|close
+	IpcHandler {
+		target: "tablet"
+		function toggle(): void { tablet.shown = !tablet.shown }
+		function open(): void { tablet.shown = true }
+		function close(): void { tablet.shown = false }
+	}
+
+	TabletAudio {
+		id: tablet
+		onCloseRequested: shown = false
+	}
+
+	// qs ipc call search toggle|open|close
+	IpcHandler {
+		target: "search"
+		function toggle(): void { search.shown = !search.shown }
+		function open(): void { search.shown = true }
+		function close(): void { search.shown = false }
+	}
+
+	WebSearch {
+		id: search
 		onCloseRequested: shown = false
 	}
 

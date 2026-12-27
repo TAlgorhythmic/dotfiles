@@ -62,8 +62,7 @@ local vmManager		= "vm-curator"
 -- Or execute your favorite apps at launch like this:
 --
 hl.on("hyprland.start", function ()
-	-- ironbar taskbar (replaces the old eww bar; `eww open bar` no longer runs).
-	-- The eww daemon stays up purely for the SUPER+A mouse-accel picker.
+	-- ironbar taskbar
 	-- hl.exec_cmd("hyprpanel")
 	-- hl.exec_cmd("ironbar")
 	-- Ghostty quick-terminal daemon (SUPER+Q, see the bind further down).
@@ -393,8 +392,8 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("ghostty --class=com.scratch.ghostty"))
-hl.bind("SUPER + SHIFT + code:201", hl.dsp.exec_cmd("helium-browser --app=https://claude.ai"))
-hl.bind("SUPER + SHIFT + XF86Assistant", hl.dsp.exec_cmd("helium-browser --app=https://claude.ai"))
+hl.bind("SUPER + SHIFT + code:201", hl.dsp.exec_cmd("qs ipc call search toggle"))
+hl.bind("SUPER + SHIFT + XF86Assistant", hl.dsp.exec_cmd("qs ipc call search toggle"))
 hl.bind("CTRL + SUPER + SHIFT + code:201", hl.dsp.exec_cmd("ghostty --class=com.scratch.ghostty -e claude"))
 hl.bind("CTRL + SUPER + SHIFT + XF86Assistant", hl.dsp.exec_cmd("ghostty --class=com.scratch.ghostty -e claude"))
 -- Ghostty quick terminal. The id comes from `hyprctl globalshortcuts`; ghostty
@@ -402,8 +401,7 @@ hl.bind("CTRL + SUPER + SHIFT + XF86Assistant", hl.dsp.exec_cmd("ghostty --class
 -- that line in ~/.config/ghostty/config changes the id here too.
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/ghostty-quick-toggle"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
---hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/eww/scripts/launch.sh")) -- mouse accel profile picker
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/eww/scripts/tablet-menu.sh")) -- tablet audio controls
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("qs ipc call tablet toggle")) -- tablet audio controls
 hl.bind(mainMod .. " + K", hl.dsp.exec_cmd(kolor))
 hl.bind(mainMod .. " + masculine", hl.dsp.exec_cmd(calc))
 hl.bind("XF86Calculator", hl.dsp.exec_cmd(calc))

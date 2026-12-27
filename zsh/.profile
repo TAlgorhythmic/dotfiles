@@ -36,8 +36,6 @@ if [ -f "$HOME/.env" ]; then
 	source "$HOME/.env"
 fi
 
-source "$HOME/.config/secrets.env"
-
 prepend_path "$HOME/bin"
 prepend_path "$HOME/.local/bin"
 prepend_path "$HOME/.android/bin"
