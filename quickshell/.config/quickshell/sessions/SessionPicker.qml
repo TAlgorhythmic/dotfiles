@@ -10,8 +10,6 @@ import "../launcher"
 PanelWindow {
 	id: root
 
-	WlrLayershell.namespace: "sessions"
-
 	property bool shown: false
 	property bool creating: false
 	property int current: 0         // -1: no row, the typed folder itself is the target

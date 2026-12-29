@@ -8,8 +8,6 @@ import "../launcher"
 PanelWindow {
 	id: root
 
-	WlrLayershell.namespace: "tablet"
-
 	property bool shown: false
 	property var status: ({ state: "off" })
 	property int volume: 0
@@ -126,7 +124,7 @@ PanelWindow {
 	implicitHeight: content.height + 42
 
 	WlrLayershell.layer: WlrLayer.Overlay
-	WlrLayershell.namespace: "tablet-audio"
+	WlrLayershell.namespace: "tablet"
 
 	Rectangle {
 		anchors.fill: parent

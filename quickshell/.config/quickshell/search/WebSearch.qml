@@ -9,8 +9,6 @@ import "../sessions"
 PanelWindow {
 	id: root
 
-	WlrLayershell.namespace: "search"
-
 	property bool shown: false
 	property int topicIndex: 0
 	property bool deep: false
