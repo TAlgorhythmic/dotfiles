@@ -50,6 +50,59 @@ export PATH
 export CHROME_EXECUTABLE=helium-browser
 export BROWSER=zen-browser
 
+# GPU SPECIFIC
+amd='' intel='' nvidia=''
+for f in /sys/class/drm/card*/device/vendor; do
+    [ -r "$f" ] || continue
+    read -r id < "$f"
+    case $id in
+        0x1002) amd=1 ;;
+        0x8086) intel=1 ;;
+        0x10de) nvidia=1 ;;
+    esac
+done
+
+# A session exposes exactly one VA-API driver, so on a hybrid machine the iGPU
+# wins: it decodes video at a fraction of the dGPU's power draw.
+if [ -n "$intel" ]; then
+    export LIBVA_DRIVER_NAME=iHD
+elif [ -n "$amd" ]; then
+    export LIBVA_DRIVER_NAME=radeonsi
+elif [ -n "$nvidia" ]; then
+    export LIBVA_DRIVER_NAME=nvidia
+    export NVD_BACKEND=direct
+fi
+
+if [ -n "$amd" ] || [ -n "$intel" ]; then
+    export VDPAU_DRIVER=va_gl
+fi
+
+# Only correct when NVIDIA is the *only* GPU: on a hybrid laptop these force
+# every GL client onto the dGPU instead of letting it idle.
+if [ -n "$nvidia" ] && [ -z "$amd" ] && [ -z "$intel" ]; then
+    export __GLX_VENDOR_LIBRARY_NAME=nvidia
+    export GBM_BACKEND=nvidia-drm
+fi
+
+# The old WLR_NO_HARDWARE_CURSORS was dropped with wlroots itself; aquamarine
+# replaced it with cursor:use_cpu_buffer, already defaulting to auto (2).
+
+unset f id amd intel nvidia
+
+# Swaw's "I don't find adding a setenv command useful therefore it's not useful to anyone" argument fix
+export XDG_PICTURES_DIR="$HOME/Pictures"
+export HYPRSHOT_DIR="$XDG_PICTURES_DIR/Screenshots"
+export XCURSOR_SIZE=24
+export HYPRCURSOR_SIZE=24
+export CLUTTER_BACKEND=wayland
+export XDG_SESSION_TYPE=wayland
+export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
+export MOZ_ENABLE_WAYLAND=1
+export QT_QPA_PLATFORM=wayland
+export QT_QPA_PLATFORMTHEME=qt5ct:qt6ct
+export GDK_BACKEND=wayland
+export GTK_IM_MODULE=simple
+
 unset -f prepend_path
 
 export EDITOR=nvim

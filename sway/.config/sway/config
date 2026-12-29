@@ -4,15 +4,14 @@
 #
 # Read `man 5 sway` for a complete reference.
 
-exec systemctl --user start sway-session.target
-
 # env
 exec_always {
 	easyeffects --gapplication-service
-	nwg-panel
-	swaync
-	bluetoothctl power off
+	hypridle
 	brightnessctl s 100%
+	qs
+	bash -c 'exec swaybg -m fill -i "$(find ~/Pictures/wallpapers -type f,l | shuf -n1)"'
+	swaymsg output '"*"' scale $LOCAL_DPI_SCALING
 }
 
 ### Variables
@@ -21,16 +20,17 @@ exec_always {
 set $mod Mod4
 # Your preferred terminal emulator
 set $term ghostty
-# Your preferred application launcher
-set $menu wofi --show drun
+set $fs yazi
+set $menu rofi -show drun
+set $music spotifast
 set $browser zen-browser
-set $music audacious
+set $kolor eyedropper
+set $calc qalculate-gtk
+set $vm vm-curator
 
 ### Output configuration
 #
-# Default wallpaper (more resolutions are available in /usr/share/backgrounds/sway/)
-output * bg ~/Downloads/wp14739083.png fill
-output eDP-1 scale 1.06
+# output eDP-1 scale $LOCAL_DPI_SCALING
 #
 # Example configuration:
 #
@@ -65,9 +65,14 @@ output eDP-1 scale 1.06
    input "type:keyboard" {
        xkb_layout es
        xkb_variant cat
-       repeat_delay 180
-       repeat_rate 60
+       repeat_delay 150
+       repeat_rate 65
    }
+
+blur disable
+
+blur_passes 3
+blur_radius 6
 
 #
 # You can get the names of your inputs by running: swaymsg -t get_inputs
@@ -79,16 +84,39 @@ output eDP-1 scale 1.06
 #
     # Start a terminal
     bindsym $mod+Return exec $term
+    bindsym $mod+t exec $term --class=com.scratch.ghostty
+
+	# Search tool
+	bindcode $mod+Shift+201 exec qs ipc call search toggle
+	bindsym $mod+Shift+XF86Assistant exec qs ipc call search toggle
+
+	# AI
+	bindcode Control+$mod+Shift+201 exec $term --class=com.scratch.ghostty -e claude
+	bindsym Control+$mod+Shift+XF86Assistant exec $term --class=com.scratch.ghostty -e claude
+
+	# Tablet
+	bindsym $mod+d exec qs ipc call tablet toggle
+
+	# Utils
+	bindsym $mod+k exec $kolor
+    bindsym $mod+masculine exec $calc
+	bindsym XF86Calculator exec $calc
+    bindsym Control+Print exec hyprshot -m region
+	bindsym $mod+p exec qs ipc call sessions toggle
+	bindsym $mod+l exec qs ipc call launcher toggle
 
     # Kill focused window
     bindsym $mod+c kill
 
     # Start your launcher
     bindsym $mod+Space exec $menu
+
+	# Apps
     bindsym $mod+b exec $browser
     bindsym $mod+m exec $music
-    bindsym $mod+masculine exec qalculate-gtk
-    bindsym Control+Print exec shotman --capture region
+	bindsym $mod+e exec $term -e $fs
+	bindsym $mod+v exec $term -e $vm
+
 
     # Drag floating windows by holding down $mod and left mouse button.
     # Resize them with right mouse button + $mod.
@@ -99,9 +127,6 @@ output eDP-1 scale 1.06
 
     # Reload the configuration file
     bindsym $mod+Shift+r reload
-
-    # Exit sway (logs you out of your Wayland session)
-    bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
 #
 # Moving around:
 #
@@ -146,58 +171,39 @@ output eDP-1 scale 1.06
 #
 # Layout stuff:
 #
-    # You can "split" the current object of your focus with
-    # $mod+b or $mod+v, for horizontal and vertical splits
-    # respectively.
-    bindsym $mod+h splith
-    bindsym $mod+v splitv
-
-    # Switch the current container between different layout styles
-    bindsym $mod+s layout stacking
-    bindsym $mod+w layout tabbed
-    bindsym $mod+e layout toggle split
-
     # Make the current focus fullscreen
-    bindsym $mod+f fullscreen
+    bindsym Control+Return fullscreen
+    bindsym $mod+f floating toggle
 
-    # Toggle the current focus between tiling and floating mode
-    bindsym $mod+Shift+space floating toggle
-
-    # Swap focus between the tiling area and the floating area
-    bindsym $mod+i focus mode_toggle
-
-    # Move focus to the parent container
-    bindsym $mod+a focus parent
-#
 # Scratchpad:
 #
     # Sway has a "scratchpad", which is a bag of holding for windows.
     # You can send windows there and get them back later.
 
     # Move the currently focused window to the scratchpad
-    bindsym $mod+Shift+minus move scratchpad
+    # bindsym $mod+Shift+minus move scratchpad
 
     # Show the next scratchpad window or hide the focused scratchpad window.
     # If there are multiple scratchpad windows, this command cycles through them.
-    bindsym $mod+minus scratchpad show
+    # bindsym $mod+minus scratchpad show
 #
 # Resizing containers:
 #
-mode "resize" {
+#mode "resize" {
     # left will shrink the containers width
     # right will grow the containers width
     # up will shrink the containers height
     # down will grow the containers height
-    bindsym Left resize shrink width 10px
-    bindsym Down resize grow height 10px
-    bindsym Up resize shrink height 10px
-    bindsym Right resize grow width 10px
-
-    # Return to default mode
-    bindsym Return mode "default"
-    bindsym Escape mode "default"
-}
-bindsym $mod+r mode "resize"
+#    bindsym Left resize shrink width 10px
+#    bindsym Down resize grow height 10px
+#    bindsym Up resize shrink height 10px
+#    bindsym Right resize grow width 10px
+#
+#    # Return to default mode
+#    bindsym Return mode "default"
+#    bindsym Escape mode "default"
+#}
+#bindsym $mod+r mode "resize"
 #
 # Utilities:
 #
@@ -213,7 +219,14 @@ bindsym $mod+r mode "resize"
     bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
     bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
     # Special key to take a screenshot with grim
-    bindsym Print exec hyprpicker --autocopy
+
+	bindsym --locked Pause exec playerctl play-pause
+	bindsym --locked Mod5+Up exec pactl set-sink-volume \@DEFAULT_SINK@ +5%
+	bindsym --locked Mod5+Down exec pactl set-sink-volume \@DEFAULT_SINK@ -5%
+	bindsym --locked Mod5+Left exec playerctl previous
+	bindsym --locked Mod5+Right exec playerctl next
+
+    bindsym Print exec hyprpicker -a
 
 #
 # Status Bar:
@@ -222,6 +235,12 @@ bindsym $mod+r mode "resize"
 
 default_border none
 
-for_window [app_id="qalculate-gtk"] floating enable, border normal
+for_window [app_id="qalculate-gtk"] floating enable, border normal, move position center
+for_window [class="com.scratch.ghostty"] floating enable, resize set 70 ppt 60 ppt, move position center
+for_window [class="$kolor"] floating enable, move position center
+
+layer_effects "rofi" {
+    blur enable;
+}
 
 include /etc/sway/config.d/*

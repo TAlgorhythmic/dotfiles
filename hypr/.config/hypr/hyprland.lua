@@ -46,7 +46,7 @@ hl.monitor({
 local terminal		= "ghostty"
 local fileManager	= "yazi"
 local menu			= "rofi -show drun"
-local music			= "audacious"
+local music			= "spotifast"
 local browser		= "zen-browser"
 local kolor			= "eyedropper"
 local calc			= "qalculate-gtk"
@@ -75,12 +75,8 @@ hl.on("hyprland.start", function ()
 	-- whenever another ghostty already owns the bus name, so it is not used.
 	hl.exec_cmd("easyeffects --gapplication-service")
 	hl.exec_cmd("hypridle")
-	hl.exec_cmd("qs") -- quickshell: SUPER+L launcher overlay
-	hl.exec_cmd("hyprpaper")
-	-- Random wallpaper. `hyprctl hyprpaper preload` returns "invalid hyprpaper
-	-- request" on hyprpaper 0.8.4, so it's dropped: `wallpaper` loads the image
-	-- itself. The retry loop covers the daemon not being up yet after 1s.
-	hl.exec_cmd("bash -c 'WP=$(find ~/Pictures/wallpapers -type f,l | shuf -n1); for i in 1 2 3 4 5; do sleep 1; hyprctl hyprpaper wallpaper \",$WP\" && break; done'")
+	hl.exec_cmd("qs")
+	hl.exec_cmd([[bash -c 'exec swaybg -m fill -i "$(find ~/Pictures/wallpapers -type f,l | shuf -n1)"']])
 end)
 
 
@@ -89,58 +85,6 @@ end)
 -------------------------------
 
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
-
---
--- GPU SPECIFIC
---
--- Detected from each card's PCI vendor ID in sysfs, the same way setup-arch.sh
--- picks its VA-API packages. Keeping it dynamic means this file stays portable
--- across machines: nothing vendor-specific is exported on absent hardware.
-local gpu = {}
-for i = 0, 15 do
-	local f = io.open("/sys/class/drm/card" .. i .. "/device/vendor", "r")
-	if f then
-		local id = f:read("l")
-		f:close()
-		if id then gpu[id] = true end
-	end
-end
-local amd, intel, nvidia = gpu["0x1002"], gpu["0x8086"], gpu["0x10de"]
-
--- A session exposes exactly one VA-API driver, so on a hybrid machine the iGPU
--- wins: it decodes video at a fraction of the dGPU's power draw.
-if intel then
-	-- intel-media-driver, Broadwell (Gen8, 2014) and newer. Older iGPUs need
-	-- libva-intel-driver and "i965" here instead.
-	hl.env("LIBVA_DRIVER_NAME", "iHD")
-elseif amd then
-	-- mesa's gallium driver. Pre-GCN (Northern Islands and older) wants "r600".
-	hl.env("LIBVA_DRIVER_NAME", "radeonsi")
-elseif nvidia then
-	-- Requires libva-nvidia-driver, which maps VA-API onto NVDEC. Without that
-	-- package installed this var just leaves VA-API broken, falling back to
-	-- software decode. NVD_BACKEND=direct is required by 0.0.10 and newer.
-	hl.env("LIBVA_DRIVER_NAME", "nvidia")
-	hl.env("NVD_BACKEND", "direct")
-end
-
--- mesa deleted its VDPAU state tracker (the mesa-vdpau package no longer exists
--- at all), so VDPAU on AMD/Intel now has to route through libvdpau-va-gl, which
--- re-implements it on top of the VA-API driver selected above.
-if amd or intel then
-	hl.env("VDPAU_DRIVER", "va_gl")
-end
-
-if nvidia then
-	-- Only correct when NVIDIA is the *only* GPU: on a hybrid laptop these force
-	-- every GL client onto the dGPU instead of letting it idle.
-	if not (amd or intel) then
-		hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
-		hl.env("GBM_BACKEND", "nvidia-drm")
-	end
-	-- The old WLR_NO_HARDWARE_CURSORS was dropped with wlroots itself; aquamarine
-	-- replaced it with cursor:use_cpu_buffer, already defaulting to auto (2).
-end
 
 -- Skip compositing entirely and hand a fullscreen window's buffer straight to
 -- the display controller. Pairs with general:allow_tearing above and the
@@ -158,22 +102,6 @@ hl.config({
 hl.config({ misc  = { vrr = 1 } })                           -- 0 off | 1 on | 2 fullscreen | 3 fullscreen_game
 -- hl.env("AQ_DRM_DEVICES", "/dev/dri/card1:/dev/dri/card0") -- pick/order GPUs on hybrid setups
 --
-
-local pictures_dir = os.getenv("HOME") .. "/Pictures"
-
-hl.env("XDG_PICTURES_DIR", pictures_dir)
-hl.env("HYPRSHOT_DIR", pictures_dir .. "/Screenshots")
-
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24")
-hl.env("CLUTTER_BACKEND", "wayland")
-hl.env("XDG_SESSION_TYPE", "wayland")
-hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
-hl.env("MOZ_ENABLE_WAYLAND", "1")
-hl.env("QT_QPA_PLATFORM", "wayland")
-hl.env("QT_QPA_PLATFORMTHEME", "qt5ct:qt6ct")
-hl.env("GDK_BACKEND", "wayland")
-hl.env("GTK_IM_MODULE", "simple")
 
 -----------------------
 ----- PERMISSIONS -----
@@ -349,7 +277,7 @@ hl.config({
 hl.config({
 	input = {
 		kb_layout  = "es",
-		kb_variant = "",
+		kb_variant = "cat",
 		kb_model   = "",
 		kb_options = "",
 		kb_rules   = "",
@@ -399,7 +327,6 @@ hl.bind("CTRL + SUPER + SHIFT + XF86Assistant", hl.dsp.exec_cmd("ghostty --class
 -- Ghostty quick terminal. The id comes from `hyprctl globalshortcuts`; ghostty
 -- derives it from its own `keybind = global:super+q=...` trigger, so changing
 -- that line in ~/.config/ghostty/config changes the id here too.
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/ghostty-quick-toggle"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("qs ipc call tablet toggle")) -- tablet audio controls
 hl.bind(mainMod .. " + K", hl.dsp.exec_cmd(kolor))
@@ -415,7 +342,6 @@ hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("qs ipc call sessions toggle")) -- qu
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("qs ipc call launcher toggle")) -- quickshell dashboard overlay
 hl.bind("CTRL + Print", hl.dsp.exec_cmd("hyprshot -m region"))
 hl.bind("Print", hl.dsp.exec_cmd("hyprpicker -a"))
-hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
@@ -472,15 +398,6 @@ hl.window_rule({
 	float = true,
 	size = { "monitor_w*0.7", "monitor_h*0.6" },
 	center = true,
-})
-
-hl.window_rule({
-	name = "claude",
-	match = { class = "^(chrome-claude.ai__-Default)$" },
-	workspace = "special:generic",
-	float = true,
-	center = true,
-	size = { "monitor_w*0.5", "monitor_h*0.9" }
 })
 
 hl.window_rule({ match = { class = "^.*" .. kolor .. ".*$" }, float = true })
