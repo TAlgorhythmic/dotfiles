@@ -84,7 +84,7 @@ blur_radius 6
 #
     # Start a terminal
     bindsym $mod+Return exec $term
-    bindsym $mod+t exec $term --class=com.scratch.ghostty
+    bindsym $mod+t exec $term --class=com.scratch.ghostty, scratchpad show
 
 	# Search tool
 	bindcode $mod+Shift+201 exec qs ipc call search toggle
@@ -98,9 +98,9 @@ blur_radius 6
 	bindsym $mod+d exec qs ipc call tablet toggle
 
 	# Utils
-	bindsym $mod+k exec $kolor
-    bindsym $mod+masculine exec $calc
-	bindsym XF86Calculator exec $calc
+	bindsym $mod+k exec $kolor, scratchpad show
+    bindsym $mod+masculine exec $calc, scratchpad show
+	bindsym XF86Calculator exec $calc, scratchpad show
     bindsym Control+Print exec hyprshot -m region
 	bindsym $mod+p exec qs ipc call sessions toggle
 	bindsym $mod+l exec qs ipc call launcher toggle
@@ -181,11 +181,11 @@ blur_radius 6
     # You can send windows there and get them back later.
 
     # Move the currently focused window to the scratchpad
-    # bindsym $mod+Shift+minus move scratchpad
+    bindsym $mod+Shift+s move scratchpad
 
     # Show the next scratchpad window or hide the focused scratchpad window.
     # If there are multiple scratchpad windows, this command cycles through them.
-    # bindsym $mod+minus scratchpad show
+    bindsym $mod+s scratchpad show
 #
 # Resizing containers:
 #
@@ -235,9 +235,9 @@ blur_radius 6
 
 default_border none
 
-for_window [app_id="qalculate-gtk"] floating enable, border normal, move position center
-for_window [class="com.scratch.ghostty"] floating enable, resize set 70 ppt 60 ppt, move position center
-for_window [class="$kolor"] floating enable, move position center
+for_window [app_id="qalculate-gtk"] floating enable, border normal, move position center, move scratchpad
+for_window [app_id="com.scratch.ghostty"] floating enable, resize set 70 ppt 60 ppt, move position center
+for_window [app_id="$kolor"] floating enable, move position center, move scratchpad
 
 layer_effects "rofi" blur enable
 layer_effects "launcher" blur enable

@@ -400,8 +400,8 @@ hl.window_rule({
 	center = true,
 })
 
-hl.window_rule({ match = { class = "^.*" .. kolor .. ".*$" }, float = true })
-hl.window_rule({ match = { class = "^.*" .. calc .. ".*$" }, float = true, size = { "monitor_w*0.6", "monitor_h*0.7" } })
+hl.window_rule({ match = { class = "^.*" .. kolor .. ".*$" }, float = true, workspace = "special:generic" })
+hl.window_rule({ match = { class = "^.*" .. calc .. ".*$" }, float = true, workspace = "special:generic", size = { "monitor_w*0.6", "monitor_h*0.7" } })
 
 hl.window_rule({
 	match = { class = "Waydroid" },
