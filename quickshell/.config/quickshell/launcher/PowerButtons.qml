@@ -9,9 +9,9 @@ Section {
 	readonly property var actions: [
 		{ icon: "\u{F033E}", command: ["loginctl", "lock-session"] },
 		{ icon: "\u{F0594}", command: ["systemctl", "suspend"] },
-		{ icon: "\u{F0343}", command: ["hyprshutdown", "-t", "Logging out…"] },
-		{ icon: "\u{F0709}", command: ["hyprshutdown", "-t", "Restarting…", "-p", "systemctl reboot"], confirm: true },
-		{ icon: "\u{F0425}", command: ["hyprshutdown", "-t", "Shutting down…", "-p", "systemctl poweroff"], confirm: true, danger: true }
+		{ icon: "\u{F0343}", command: ["loginctl", "terminate-session", ""] },
+		{ icon: "\u{F0709}", command: ["systemctl", "reboot"], confirm: true },
+		{ icon: "\u{F0425}", command: ["systemctl", "poweroff"], confirm: true, danger: true }
 	]
 
 	implicitWidth: buttons.width
