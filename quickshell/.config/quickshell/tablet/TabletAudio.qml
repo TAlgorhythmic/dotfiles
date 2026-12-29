@@ -7,6 +7,9 @@ import "../launcher"
 // Controls for streaming PC audio to the tablet and using its microphone, backed by ~/bin/tablet-audio.
 PanelWindow {
 	id: root
+
+	WlrLayershell.namespace: "tablet"
+
 	property bool shown: false
 	property var status: ({ state: "off" })
 	property int volume: 0

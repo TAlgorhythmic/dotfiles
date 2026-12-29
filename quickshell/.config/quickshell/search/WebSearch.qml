@@ -8,6 +8,9 @@ import "../sessions"
 // Web search through Tavily: recent searches first, then an answer and its sources.
 PanelWindow {
 	id: root
+
+	WlrLayershell.namespace: "search"
+
 	property bool shown: false
 	property int topicIndex: 0
 	property bool deep: false

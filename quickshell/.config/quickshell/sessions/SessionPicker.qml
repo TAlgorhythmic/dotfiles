@@ -9,6 +9,9 @@ import "../launcher"
 // takes the folder in which to create a new one.
 PanelWindow {
 	id: root
+
+	WlrLayershell.namespace: "sessions"
+
 	property bool shown: false
 	property bool creating: false
 	property int current: 0         // -1: no row, the typed folder itself is the target

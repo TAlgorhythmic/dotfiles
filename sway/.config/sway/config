@@ -239,8 +239,9 @@ for_window [app_id="qalculate-gtk"] floating enable, border normal, move positio
 for_window [class="com.scratch.ghostty"] floating enable, resize set 70 ppt 60 ppt, move position center
 for_window [class="$kolor"] floating enable, move position center
 
-layer_effects "rofi" {
-    blur enable;
-}
+layer_effects "rofi" blur enable
+layer_effects "launcher" blur enable
+layer_effects "search" blur enable
+layer_effects "sessions" blur enable
 
 include /etc/sway/config.d/*

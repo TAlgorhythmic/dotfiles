@@ -4,6 +4,9 @@ import Quickshell.Wayland
 
 PanelWindow {
 	id: win
+
+	WlrLayershell.namespace: "launcher"
+
 	required property var modelData
 	property bool shown: false
 	signal closeRequested()
