@@ -15,6 +15,12 @@ model add ovms/qwen-3_6-35b \
   --default-max-tokens 8192 \
   --thinking toggleable
 
+model add ovms/gpt-oss-20b \
+  --name "GPT-OSS 20B (local)" \
+  --context-window 90000 \
+  --default-max-tokens 8192 \
+  --thinking toggleable
+
 provider add llama \
   --name llama \
   --type llamacpp \
