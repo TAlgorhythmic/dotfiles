@@ -5,6 +5,7 @@ import "launcher"
 import "search"
 import "sessions"
 import "tablet"
+import "llama"
 
 ShellRoot {
 	id: root
@@ -54,6 +55,19 @@ ShellRoot {
 
 	WebSearch {
 		id: search
+		onCloseRequested: shown = false
+	}
+
+	// qs ipc call llama toggle|open|close
+	IpcHandler {
+		target: "llama"
+		function toggle(): void { llama.shown = !llama.shown }
+		function open(): void { llama.shown = true }
+		function close(): void { llama.shown = false }
+	}
+
+	LlamaPanel {
+		id: llama
 		onCloseRequested: shown = false
 	}
 

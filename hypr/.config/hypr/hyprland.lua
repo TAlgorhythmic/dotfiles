@@ -321,8 +321,8 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("ghostty --class=com.scratch.ghostty"))
 hl.bind("SUPER + SHIFT + code:201", hl.dsp.exec_cmd("qs ipc call search toggle"))
-hl.bind("SUPER + SHIFT + XF86Assistant", hl.dsp.exec_cmd("qs ipc call search toggle"))
-hl.bind("CTRL + SUPER + SHIFT + code:201", hl.dsp.exec_cmd("ghostty --class=com.scratch.ghostty -e claude"))
+hl.bind("SUPER + SHIFT + XF86Assistant", hl.dsp.exec_cmd("ghostty --class=com.scratch.ghostty -e claude"))
+hl.bind("CTRL + SUPER + SHIFT + code:201", hl.dsp.exec_cmd("qs ipc call llama toggle")) -- llama-swap dashboard
 hl.bind("CTRL + SUPER + SHIFT + XF86Assistant", hl.dsp.exec_cmd("ghostty --class=com.scratch.ghostty -e claude"))
 -- Ghostty quick terminal. The id comes from `hyprctl globalshortcuts`; ghostty
 -- derives it from its own `keybind = global:super+q=...` trigger, so changing

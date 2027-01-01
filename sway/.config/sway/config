@@ -88,10 +88,10 @@ blur_radius 6
 
 	# Search tool
 	bindcode $mod+Shift+201 exec qs ipc call search toggle
-	bindsym $mod+Shift+XF86Assistant exec qs ipc call search toggle
+	bindsym $mod+Shift+XF86Assistant exec $term --class=com.scratch.ghostty -e claude
 
 	# AI
-	bindcode Control+$mod+Shift+201 exec $term --class=com.scratch.ghostty -e claude
+	bindcode Control+$mod+Shift+201 exec qs ipc call llama toggle
 	bindsym Control+$mod+Shift+XF86Assistant exec $term --class=com.scratch.ghostty -e claude
 
 	# Tablet
@@ -243,5 +243,6 @@ layer_effects "rofi" blur enable
 layer_effects "launcher" blur enable
 layer_effects "search" blur enable
 layer_effects "sessions" blur enable
+layer_effects "llama" blur enable
 
 include /etc/sway/config.d/*
