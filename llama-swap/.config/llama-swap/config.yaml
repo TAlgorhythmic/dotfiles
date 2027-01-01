@@ -1,0 +1,104 @@
+healthCheckTimeout: 500
+
+models:
+  gemma-4-26b-a4b:
+    cmd: |
+      llama-server -hf unsloth/gemma-4-26B-A4B-it-qat-GGUF:UD-Q4_K_XL
+      --spec-type draft-mtp
+      --spec-draft-n-max 3
+      -ngl 999
+      -fa on
+      -c 120000 -np 1 -cram 0
+      --temp 1.0 --top-p 0.95 --top-k 64
+      --port ${PORT}
+    capabilities:
+      tools: true
+      in:
+        - text
+        - image
+      out:
+        - text
+      context: 120000
+      disableAuto: true
+      reasoning: false
+      reasoning_efforts: []
+  qwen3.6-35b-a3b:
+    env:
+      - "LD_LIBRARY_PATH=${env.HOME}/ovms/lib"
+      - "PYTHONPATH=${env.HOME}/ovms/lib/python"
+    cmd: |
+      ${env.HOME}/ovms/bin/ovms
+      --rest_port ${PORT}
+      --rest_bind_address 127.0.0.1
+      --cache_dir /home/inti/ai/cache
+      --model_repository_path /home/inti/ai/models
+      --source_model OpenVINO/Qwen3.6-35B-A3B-int4-ov
+      --model_name qwen3.6-35b-a3b
+      --task text_generation
+      --target_device GPU
+      --tool_parser qwen3coder
+      --reasoning_parser qwen3
+      --cache_size 3
+      --kv_cache_precision u8
+      --offload_moe_ratio 20
+      --cache_interval_multiplier 128
+      --max_num_batched_tokens 4096
+      --plugin_config '{"PERFORMANCE_HINT": "LATENCY"}'
+    checkEndpoint: /v2/health/ready
+    capabilities:
+      tools: true
+      in: [text, image]
+      out: [text]
+      # conservative, raise it if long chats stay stable
+      context: 100000
+      disableAuto: true
+      reasoning: true
+    filters:
+      # recommended for coding, only used if the client sends none
+      setParams:
+        "temperature?": 0.6
+      # adds qwen3.6-35b-a3b:nothink
+      setParamsByID:
+        "${MODEL_ID}:nothink":
+          chat_template_kwargs:
+            enable_thinking: false
+  gpt-oss-20b:
+    env:
+      - "LD_LIBRARY_PATH=${env.HOME}/ovms/lib"
+      - "PYTHONPATH=${env.HOME}/ovms/lib/python"
+    cmd: |
+      ${env.HOME}/ovms/bin/ovms
+      --rest_port ${PORT}
+      --rest_bind_address 127.0.0.1
+      --cache_dir /home/inti/ai/cache
+      --model_repository_path /home/inti/ai/models
+      --source_model OpenVINO/gpt-oss-20b-int4-ov
+      --model_name gpt-oss-20b
+      --task text_generation
+      --target_device GPU
+      --tool_parser gptoss
+      --reasoning_parser gptoss
+      --cache_size 3
+      --kv_cache_precision u8
+      --max_num_batched_tokens 4096
+      --plugin_config '{"PERFORMANCE_HINT": "LATENCY"}'
+    # OVMS doesn't use the default /health
+    checkEndpoint: /v2/health/ready
+    capabilities:
+      tools: true
+      in:
+        - text
+      out:
+        - text
+      # about what the 3 GB cache holds
+      context: 120000
+      disableAuto: true
+      reasoning: true
+      reasoning_efforts: [low, medium, high]
+    # adds gpt-oss-20b:low and gpt-oss-20b:high as model names
+    filters:
+      setParamsByID:
+        "${MODEL_ID}:low":
+          reasoning_effort: low
+        "${MODEL_ID}:high":
+          reasoning_effort: high

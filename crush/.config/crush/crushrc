@@ -1,39 +1,9 @@
-provider add ovms \
-  --name ovms \
+provider add llama-swap \
+  --name llama-swap \
   --type completions \
-  --base-url "http://localhost:8000/v1"
-
-model add ovms/gemma-4-26b \
-  --name "Gemma 4 26B (local)" \
-  --context-window 50000 \
-  --default-max-tokens 8192 \
-  --thinking toggleable
-
-model add ovms/qwen-3_6-35b \
-  --name "Qwen 3.6 35B (local)" \
-  --context-window 70000 \
-  --default-max-tokens 8192 \
-  --thinking toggleable
-
-model add ovms/gpt-oss-20b \
-  --name "GPT-OSS 20B (local)" \
-  --context-window 90000 \
-  --default-max-tokens 8192 \
-  --thinking toggleable
-
-provider add llama \
-  --name llama \
-  --type llamacpp \
-  --base-url "http://localhost:8000"
-
-model add llama/gemma-4-26b \
-  --name "Gemma 4 26B (local)" \
-  --context-window 95000 \
-  --default-max-tokens 8192 \
-  --thinking toggleable
-
-model large ovms/qwen-3_6-35b
-model small ovms/qwen-3_6-35b
+  --base-url "http://localhost:8000/v1" \
+  --flat-rate true \
+  --discover-models true
 
 mcp add tavily --type http \
   --url "https://mcp.tavily.com/mcp/?tavilyApiKey=$TAVILY_API_KEY"

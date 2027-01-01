@@ -1,0 +1,5 @@
+[Unit]
+Description=Start llama-swap service
+
+[Service]
+ExecStart=llama-swap -config %h/.config/llama-swap/config.yaml -listen localhost:8000 -watch-config
